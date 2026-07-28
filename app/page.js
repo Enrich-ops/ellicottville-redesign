@@ -63,4 +63,4 @@ export default function Home() {
 }
 
 function Nav(){return <SiteNav links={[{href:'/#home', label:'The home'}, {href:'/#gallery', label:'Photos'}, {href:'/blog', label:'Guides'}, {href:'/login', label:'Login'}, {href:'/booking', label:'Book Now', button:true}]} />}
-function Footer(){return <footer className="footer"><div><b>The Maples</b><br/>Ellicottville Vacation Rental</div><div>Direct booking website prototype · Calendar sync + Stripe-ready backend included</div></footer>}
+function Footer(){return <footer className="footer"><div><b>The Maples</b><br/>Ellicottville Vacation Rental</div><div><a href="mailto:ryan@ellicottvillerental.com">ryan@ellicottvillerental.com</a> <span>or call</span> <a href="tel:+17165603781">(716) 560-3781</a></div></footer>}
