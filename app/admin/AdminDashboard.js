@@ -12,15 +12,21 @@ export default function AdminDashboard({ content, pricing, renterMessages }) {
 
   async function saveCms() {
     const res = await fetch('/api/cms', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(cms) });
-    setCms(await res.json()); setSaved('CMS saved');
+    const data = await res.json();
+    if (!res.ok) { setSaved(data.error || 'CMS save failed'); return; }
+    setCms(data); setSaved('CMS saved');
   }
   async function saveRates() {
     const res = await fetch('/api/pricing', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(rates) });
-    setRates(await res.json()); setSaved('Pricing calendar saved');
+    const data = await res.json();
+    if (!res.ok) { setSaved(data.error || 'Pricing save failed'); return; }
+    setRates(data); setSaved('Pricing calendar saved');
   }
   async function sendMessage() {
     const res = await fetch('/api/renter-messages', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...msg, from: 'The Maples' }) });
-    const record = await res.json(); setMessages([record, ...messages]); setMsg({ to: '', subject: '', body: '' }); setSaved('Message saved. Production email integration hook is queued.');
+    const record = await res.json();
+    if (!res.ok) { setSaved(record.error || 'Message save failed'); return; }
+    setMessages([record, ...messages]); setMsg({ to: '', subject: '', body: '' }); setSaved('Message saved. Production email integration hook is queued.');
   }
   const updateOverride = (i, field, value) => setRates(r => ({ ...r, dateOverrides: r.dateOverrides.map((row, idx) => idx === i ? { ...row, [field]: value } : row) }));
   const updateBlock = (i, field, value) => setRates(r => ({ ...r, blockedDates: r.blockedDates.map((row, idx) => idx === i ? { ...row, [field]: value } : row) }));
