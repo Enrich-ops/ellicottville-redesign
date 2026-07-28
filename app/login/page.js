@@ -15,9 +15,9 @@ export default async function LoginPage({ searchParams }) {
     <main className="login-wrap"><form action={signIn} className="login-card">
       <div className="eyebrow">Secure access</div><h1>Login</h1><p>Admin users manage the CMS, pricing calendar, and guest messages. Renters see owner messages in their guest portal.</p>
       {params?.error && <div className="quote"><b>Login failed</b><br/>Check the email and password.</div>}
-      <label>Email</label><input name="email" type="email" required placeholder="admin@ellicottvillerental.com" />
+      <label>Email</label><input name="email" type="email" required placeholder="ryan@ellicottivllerental.com" />
       <label>Password</label><input name="password" type="password" required placeholder="Password" />
       <button className="btn book-now-btn">Login</button>
-      <small>Preview defaults: admin@ellicottvillerental.com / admin123, guest@example.com / guest123. Replace with env vars before production.</small>
+      <small>Admin and renter access are controlled by secure environment variables.</small>
     </form></main></>;
 }
