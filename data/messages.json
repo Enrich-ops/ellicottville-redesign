@@ -1,0 +1,82 @@
+[
+  {
+    "id": "31c47c93-5a10-4fef-8ed1-a2b626c26f40",
+    "status": "replied",
+    "createdAt": "2026-07-15T21:08:59.496Z",
+    "thread": [
+      {
+        "id": "122bf978-4f4a-4e4f-a7f4-bf403b2a3d26",
+        "type": "owner-reply",
+        "body": "Thanks for your inquiry — smoke test reply logged.",
+        "createdAt": "2026-07-15T21:08:59.586Z"
+      }
+    ],
+    "type": "booking",
+    "checkIn": "2026-09-10",
+    "checkOut": "2026-09-13",
+    "guests": 12,
+    "name": "Smoke Test Guest",
+    "email": "guest@example.com",
+    "phone": "555-0100",
+    "message": "Testing booking backend.",
+    "quote": {
+      "nights": 3,
+      "nightly": 850,
+      "subtotal": 2550,
+      "cleaning": 350,
+      "taxes": 232,
+      "total": 3132,
+      "currency": "usd"
+    },
+    "conflict": null,
+    "ownerNotes": "Smoke test owner note.",
+    "lastReplyAt": "2026-07-15T21:08:59.586Z",
+    "updatedAt": "2026-07-15T21:08:59.586Z"
+  },
+  {
+    "id": "a29730b8-34db-4d5e-b564-b740574b400f",
+    "status": "new",
+    "createdAt": "2026-07-15T20:46:40.419Z",
+    "type": "booking",
+    "checkIn": "2026-09-10",
+    "checkOut": "2026-09-13",
+    "guests": 12,
+    "name": "Smoke Test Guest",
+    "email": "guest@example.com",
+    "phone": "555-0100",
+    "message": "Testing booking backend.",
+    "quote": {
+      "nights": 3,
+      "nightly": 850,
+      "subtotal": 2550,
+      "cleaning": 350,
+      "taxes": 232,
+      "total": 3132,
+      "currency": "usd"
+    },
+    "conflict": null
+  },
+  {
+    "id": "1c3c9f6b-aedf-4981-814a-d659de0b43e6",
+    "status": "new",
+    "createdAt": "2026-07-15T19:43:38.015Z",
+    "type": "booking",
+    "checkIn": "2026-09-10",
+    "checkOut": "2026-09-13",
+    "guests": 12,
+    "name": "Smoke Test Guest",
+    "email": "guest@example.com",
+    "phone": "555-0100",
+    "message": "Testing booking backend.",
+    "quote": {
+      "nights": 3,
+      "nightly": 850,
+      "subtotal": 2550,
+      "cleaning": 350,
+      "taxes": 232,
+      "total": 3132,
+      "currency": "usd"
+    },
+    "conflict": null
+  }
+]

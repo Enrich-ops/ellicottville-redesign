@@ -1,0 +1,8 @@
+{
+  "weekdayRate": 450,
+  "weekendRate": 875,
+  "cleaningFee": 195,
+  "taxRate": 0.085,
+  "dateOverrides": [],
+  "blockedDates": []
+}

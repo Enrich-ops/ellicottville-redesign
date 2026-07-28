@@ -1,0 +1,17 @@
+{
+  "name": "ellicottville-maples-modern-rental",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test:api": "node scripts/smoke-test.mjs"
+  },
+  "dependencies": {
+    "next": "^16.2.10",
+    "react": "19.2.1",
+    "react-dom": "19.2.1",
+    "stripe": "20.0.0"
+  }
+}
