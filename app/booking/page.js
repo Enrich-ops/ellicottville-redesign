@@ -22,9 +22,17 @@ export default function BookingPage(){
   },[form.checkIn,form.checkOut,form.guests]);
   async function submit(e){
     e.preventDefault(); setLoading(true); setResult(null);
-    const res=await fetch('/api/booking',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(form)});
-    const data=await res.json(); setLoading(false); setResult(data);
-    if(data.url) window.location.href=data.url;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15000);
+    try {
+      const res=await fetch('/api/booking',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(form), signal: controller.signal});
+      const data=await res.json(); setResult(data);
+      if(data.url) window.location.href=data.url;
+    } catch (error) {
+      setResult({ok:false, message:'The booking request did not finish. Please try again or email ryan@ellicottvillerental.com.'});
+    } finally {
+      clearTimeout(timeout); setLoading(false);
+    }
   }
   const update=e=>setForm({...form,[e.target.name]:e.target.value});
   const updateDates=dates=>setForm(current=>({...current, checkIn: dates.checkIn, checkOut: dates.checkOut}));
