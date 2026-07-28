@@ -27,7 +27,7 @@ const floors = {
       { id: 'main-kitchen', name: 'Kitchen', x: 48, y: 20, photo: '/photos/rooms/kitchen-2022-1.jpg', text: 'The main kitchen connects directly to dining and the open living area.' },
       { id: 'dining', name: 'Dining Area', x: 45, y: 61, photo: '/photos/tour/dining.jpg', text: 'A long dining table for shared meals, planning ski days, and late-night cards.' },
       { id: 'game-table', name: 'Dining + Kitchen Gathering Area', x: 59, y: 62, photo: '/photos/rooms/dining-kitchen-2022-9.jpg', text: 'A bright vaulted gathering zone with dining space, exposed beams, and the kitchen close by.' },
-      { id: 'living', name: 'Main Living Room', x: 79, y: 50, photo: '/photos/rooms/d5-d54637b2-3e5b-4c4b-ba0e-3ab22a1d9366.avif', text: 'The heart of the upstairs: open, social, and made for gathering.' },
+      { id: 'living', name: 'Main Living Room', x: 79, y: 50, photo: '/photos/tour/living-room.jpg', text: 'The heart of the upstairs: open, social, and made for gathering.' },
       { id: 'fireplace', name: 'Fireplace / Media Corner', x: 96, y: 66, photo: '/photos/tour/living-room-4.jpg', text: 'A warm corner for après-ski nights and relaxed mornings.' },
       { id: 'deck', name: 'Deck / Balcony', x: 47, y: 90, photo: '/photos/rooms/d5-d54637b2-3e5b-4c4b-ba0e-3ab22a1d9366.avif', text: 'Step outside for fresh air, pond views, and quiet Ellicottville moments.' }
     ]
