@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import Stripe from 'stripe';
-import { addMessage } from '../../../lib/messages';
+import { addMessage, updateMessage } from '../../../lib/messages';
 import { getBlockedDates, rangesOverlap } from '../../../lib/calendar';
 import { quoteStay } from '../../../lib/pricing';
 
@@ -26,11 +26,12 @@ export async function POST(req){
     const session = await stripe.checkout.sessions.create({
       mode:'payment',
       customer_email: body.email,
-      success_url: `${site}/booking?success=1`,
-      cancel_url: `${site}/booking?cancelled=1`,
+      success_url: `${site}/booking/success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${site}/booking/cancelled?inquiryId=${inquiry.id}`,
       line_items:[{ quantity:1, price_data:{ currency: quote.currency, unit_amount: Math.round(quote.total * 100), product_data:{ name:`The Maples stay: ${body.checkIn} to ${body.checkOut}`, description:`${quote.nights} nights, ${body.guests} guests` } } }],
       metadata:{ inquiryId: inquiry.id, checkIn: body.checkIn, checkOut: body.checkOut, guests: String(body.guests) }
     });
+    await updateMessage(inquiry.id, { status: 'checkout_started', stripeSessionId: session.id });
     return NextResponse.json({ ok:true, url: session.url, quote, inquiryId: inquiry.id, message:'Redirecting to secure Stripe checkout.' });
   } catch (error) {
     return NextResponse.json({ ok:false, message: error.message || 'Booking request failed. Please try again or contact us directly.' }, { status:500 });
