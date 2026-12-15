@@ -29,7 +29,7 @@ export async function POST(req){
       success_url: `${site}/booking/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${site}/booking/cancelled?inquiryId=${inquiry.id}`,
       line_items:[{ quantity:1, price_data:{ currency: quote.currency, unit_amount: Math.round(quote.total * 100), product_data:{ name:`The Maples stay: ${body.checkIn} to ${body.checkOut}`, description:`${quote.nights} nights, ${body.guests} guests` } } }],
-      metadata:{ inquiryId: inquiry.id, checkIn: body.checkIn, checkOut: body.checkOut, guests: String(body.guests) }
+      metadata:{ inquiryId: inquiry.id, checkIn: body.checkIn, checkOut: body.checkOut, guests: String(body.guests), guestName: String(body.name).slice(0,500), guestPhone: String(body.phone || '').slice(0,500) }
     });
     await updateMessage(inquiry.id, { status: 'checkout_started', stripeSessionId: session.id });
     return NextResponse.json({ ok:true, url: session.url, quote, inquiryId: inquiry.id, message:'Redirecting to secure Stripe checkout.' });

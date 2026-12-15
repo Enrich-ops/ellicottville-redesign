@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import Stripe from 'stripe';
 import { updateMessage } from '../../../../lib/messages';
+import { notifyPaidBooking } from '../../../../lib/booking-notifications.mjs';
 
 export const runtime = 'nodejs';
 
@@ -22,10 +23,12 @@ export async function POST(req) {
     return NextResponse.json({ error: `Webhook signature verification failed: ${error.message}` }, { status: 400 });
   }
 
-  if (event.type === 'checkout.session.completed') {
+  try {
+  if (event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded') {
     const session = event.data.object;
+    await notifyPaidBooking(stripe, session.id);
     const inquiryId = session.metadata?.inquiryId;
-    if (inquiryId) {
+    if (inquiryId && session.payment_status === 'paid') {
       await updateMessage(inquiryId, {
         status: 'paid',
         paymentStatus: session.payment_status,
@@ -43,4 +46,9 @@ export async function POST(req) {
   }
 
   return NextResponse.json({ received: true });
+  } catch (error) {
+    console.error('Booking webhook processing failed', { eventId: event.id, message: error.message });
+    // Stripe retries unsuccessful webhook deliveries. Never acknowledge a failed notification as delivered.
+    return NextResponse.json({ error: 'Booking notification could not be completed. Please retry.' }, { status: 500 });
+  }
 }
