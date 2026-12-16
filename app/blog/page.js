@@ -3,6 +3,7 @@ import { getPostImage, posts } from '../../lib/posts';
 import SiteNav from '../components/SiteNav';
 
 export const metadata = {
+  alternates: { canonical: '/blog' },
   title: 'Ellicottville Vacation Rental Guides | The Maples Blog',
   description: 'Local Ellicottville guides for vacation rentals, skiing, restaurants, Holiday Valley, HoliMont, family trips, fall foliage, and group getaways.'
 };
@@ -18,7 +19,7 @@ export default function BlogIndex(){
       </section>
       <section className="post-grid">
         {posts.map(post => <Link className="post-card" href={`/blog/${post.slug}`} key={post.slug}>
-          <img src={getPostImage(post.slug)} alt="" />
+          <img loading="lazy" src={getPostImage(post.slug)} alt="" />
           <span>{post.category}</span>
           <h2>{post.title}</h2>
           <p>{post.description}</p>

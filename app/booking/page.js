@@ -92,7 +92,7 @@ export default function BookingPage(){
             <button type="button" className="btn" disabled={loading || result?.paymentPending} onClick={pay}>{loading?'Opening secure payment…':`Pay now · ${money(review.quote.total)}`}</button>
           </div>
         </section> : <form className="card booking-form book-now-card" onSubmit={submit}>
-          <div className="book-card-head"><span>Direct booking</span><h3>Book your stay</h3><p>Select open dates on the calendar, then finish the secure booking request here.</p></div>
+          <div className="book-card-head"><span>Direct booking</span><h1 style={{fontFamily:"Georgia,serif",fontSize:38,margin:"0 0 10px"}}>Book your stay at The Maples</h1><p>Select open dates on the calendar, then finish the secure booking request here.</p></div>
           <BookingDateFields checkIn={form.checkIn} checkOut={form.checkOut} blocked={availability.blocked} onChange={updateDates} />
           <div className="price-preview">
             <div className="price-preview-head"><b>{quoteLoading?'Calculating your stay':'Your stay total'}</b><span>{form.checkIn && form.checkOut ? `${form.checkIn} → ${form.checkOut}` : 'Select dates to see pricing'}</span></div>
