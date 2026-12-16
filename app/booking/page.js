@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { trackStay } from '../components/Analytics';
 import BookingDateFields from '../components/BookingDateFields';
 import BookingMontage from '../components/BookingMontage';
 import SiteNav from '../components/SiteNav';
@@ -31,6 +32,7 @@ export default function BookingPage(){
       const res=await fetch('/api/quote',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(form)});
       const data=await res.json();
       if(!res.ok || !data.ok || !data.quote) {setResult(data); return;}
+      trackStay('begin_checkout',data.quote.total);
       setReview({form:{...form},quote:data.quote});
     } catch {setResult({ok:false,message:'Could not check your dates. Please try again.'});}
     finally {submitting.current=false;setLoading(false);}
@@ -44,7 +46,7 @@ export default function BookingPage(){
       const res=await fetch('/api/booking',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...review.form,expectedTotal:review.quote.total}), signal: controller.signal});
       const data=await res.json(); setResult(data);
       if(data.priceChanged && data.quote) setReview(current=>({...current,quote:data.quote}));
-      if(res.ok && data.ok && data.url) window.location.href=data.url;
+      if(res.ok && data.ok && data.url) { trackStay('payment_redirect',review.quote.total); window.location.href=data.url; }
     } catch (error) {
       setResult({ok:false, message:'The booking request did not finish. Please try again or email ryan@ellicottvillerental.com.'});
     } finally {
