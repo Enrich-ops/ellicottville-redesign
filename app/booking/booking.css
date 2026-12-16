@@ -1,0 +1,54 @@
+.booking .panel > *, .booking-form > *, .booking-form .row > * { min-width:0; }
+.booking .book-card-head, #review-heading { scroll-margin-top:110px; }
+.booking .book-now-card { position:static; overflow:visible; }
+.booking .book-card-head { border-radius:24px 24px 0 0; }
+.booking .date-popover { position:relative; top:0; margin-top:12px; padding:12px; }
+.booking .date-instruction { display:flex; align-items:center; justify-content:space-between; color:#203b30; }
+.date-instruction button { border:0; background:transparent; color:#203b30; text-decoration:underline; min-height:44px; font-size:16px; }
+.booking .pretty-date-field[aria-expanded=true] { outline:2px solid #286249; }
+.booking .calendar-grid button { align-items:center; justify-content:center; padding:2px; }
+.booking .calendar-grid button.closed { text-decoration:line-through; background:#eee7dd; color:#675d54; border-color:transparent; opacity:1; }
+.booking-form select { width:100%; border:1px solid #d9cebf; padding:14px; background:white; color:#203b30; border-radius:14px; }
+.booking-form :is(input,select,textarea) { font-size:16px; margin-top:6px; }
+.booking .price-preview b { flex-shrink:0; }
+.booking .booking-review .price-preview { margin-inline:0; }
+.booking .booking-form summary { cursor:pointer; padding:12px 0; }
+.booking button:disabled { cursor:not-allowed; }
+@media(max-width:900px) {
+  main.booking.section { padding:96px 12px 42px!important; }
+  .booking .panel { grid-template-columns:minmax(0,1fr); }
+  .booking .booking-intro { display:none; }
+  .booking .book-card-head { padding:20px 16px; }
+  .booking .book-card-head h1 { font-size:30px!important; line-height:1.08; }
+  .booking .booking-review { padding:18px 16px; }
+  .booking .booking-form { grid-template-columns:minmax(0,1fr); }
+  .booking .booking-form>div:not(.book-card-head) { margin-inline:14px; }
+  .booking .row { grid-template-columns:minmax(0,1fr); }
+  .booking .date-picker-wrap { margin-top:4px; }
+  .booking .date-picker-wrap .row { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .booking .pretty-date-field { padding:10px 16px 10px 8px; font-size:14px; }
+  .booking .pretty-date-field:after { right:6px; }
+  .booking .date-popover { margin-inline:-9px; padding:6px; border-radius:16px; box-shadow:none; }
+  .booking .calendar-grid { gap:3px; }
+  .booking .calendar-grid button { min-height:44px; border-radius:10px; font-size:15px; }
+  .booking .calendar-grid button em { display:none; }
+  .booking .calendar-head.mini h3 { font-size:19px; }
+  .booking .price-preview { margin-top:2px; padding:14px; font-size:15px; }
+  .booking .price-preview-head b { font-size:23px; }
+  .booking .review-actions { flex-direction:column-reverse; }
+  .booking .review-actions button { min-height:52px; width:100%; }
+  .booking .booking-form .book-now-btn { width:calc(100% - 28px); margin:4px 14px 18px!important; }
+}
+
+.booking .reminder-choice { display:flex; gap:12px; align-items:flex-start; cursor:pointer; padding:14px; background:#f7f3ec; color:#203b30; border-radius:14px; line-height:1.45; }
+.booking .reminder-choice input { width:22px; height:22px; flex:none; margin:0; accent-color:#203b30; }
+.booking .book-now-card .date-picker-wrap .row { margin-top:0; }
+.booking :is(button,input,select,textarea,summary):focus-visible { outline:3px solid #a27028; outline-offset:2px; }
+
+.booking .legend-closed { background:linear-gradient(#eee7dd 45%,#675d54 45% 55%,#eee7dd 55%); }
+@media(max-width:400px) {
+  .booking .review-details>div { grid-template-columns:minmax(0,1fr); gap:4px; }
+  .booking .review-details dt { font-size:14px; }
+  .booking .price-preview>div:not(.price-preview-head) { gap:8px; }
+  .booking .price-preview .price-total { font-size:18px; }
+}
