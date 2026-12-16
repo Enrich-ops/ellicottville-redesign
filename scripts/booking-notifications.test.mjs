@@ -59,3 +59,44 @@ test('a failed sent-marker write retries with the same email and idempotency key
   assert.equal(s.requests[0].headers['Idempotency-Key'], s.requests[1].headers['Idempotency-Key']);
   assert.equal(s.requests[0].body, s.requests[1].body);
 });
+
+function liveBooking() {
+  const s = setup({livemode: true, payment_intent: {latest_charge: {amount_refunded: 0}}});
+  s.session.metadata.guestConfirmation = 'v1';
+  return s;
+}
+
+test('new paid bookings confirm once with separate guest and owner keys', async () => {
+  const s = liveBooking();
+  for (let i = 0; i < 2; i++) await notifyPaidBooking(s.stripe, s.session.id, s.options);
+  assert.equal(s.requests.length, 2);
+  assert.notEqual(...s.requests.map(r => r.headers['Idempotency-Key']));
+  const guest = JSON.parse(s.requests[1].body);
+  assert.deepEqual(guest.to, ['guest@example.com']);
+  assert.equal(guest.reply_to, 'ryan@ellicottvillerental.com');
+  for (const detail of ['January 8, 2027', 'January 10, 2027', 'Nights: 2', 'Guests: 4', '$2,000.00', 'booking-1']) assert.ok(guest.text.includes(detail));
+  assert.ok(!guest.text.includes(s.session.id));
+});
+
+test('old, test and refunded sessions never send guest confirmations', async () => {
+  for (const change of [s => delete s.metadata.guestConfirmation, s => s.livemode = false, s => s.payment_intent.latest_charge.amount_refunded = 200000]) {
+    const s = liveBooking();
+    change(s.session);
+    await notifyPaidBooking(s.stripe, s.session.id, s.options);
+    assert.equal(s.requests.length, 1);
+    assert.ok(s.session.metadata.ownerNotificationEmailId);
+  }
+});
+
+test('retry only the recipient whose delivery failed', async () => {
+  for (const index of [0, 1]) {
+    const s = liveBooking();
+    const fetchOk = s.options.fetchImpl;
+    let n = 0;
+    s.options.fetchImpl = (...args) => n++ === index ? {ok:false,status:500} : fetchOk(...args);
+    await assert.rejects(notifyPaidBooking(s.stripe, s.session.id, s.options));
+    await notifyPaidBooking(s.stripe, s.session.id, s.options);
+    assert.equal(n, 3);
+    assert.ok(s.session.metadata.guestNotificationEmailId && s.session.metadata.ownerNotificationEmailId);
+  }
+});

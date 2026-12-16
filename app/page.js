@@ -27,26 +27,33 @@ export default function Home() {
       <section className="hero">
         <div className="hero-slides" aria-hidden="true">
           <Image fill sizes="100vw" priority src="/photos/photo-08.jpg" alt="" />
-          <Image fill sizes="100vw" src="/photos/photo-06.jpg" alt="" />
-          <Image fill sizes="100vw" src="/photos/photo-03.jpg" alt="" />
+          <Image fill sizes="100vw" src="/photos/tour/living-room.jpg" alt="" />
+          <Image fill sizes="100vw" src="/photos/tour/dining.jpg" alt="" />
           <Image fill sizes="100vw" src="/photos/photo-02.jpg" alt="" />
           <Image fill sizes="100vw" src="/photos/photo-04.jpg" alt="" />
         </div>
         <div className="hero-inner">
           <div className="eyebrow">Ellicottville, New York · private 8-acre retreat</div>
           <h1>An Ellicottville vacation rental for up to 12 guests</h1>
-          <p>Gather at The Maples, a five-bedroom home near Holiday Valley and HoliMont. Enjoy eight private acres, a pond, a year-round hot tub and a fireplace.</p>
-          <p><Link className="btn" href="/booking">Check availability</Link> <a className="btn alt" href="#gallery">View photos</a></p>
+          <p>Ski Holiday Valley or HoliMont, then come home to The Maples. Soak in the hot tub, gather by the fireplace or watch the sunset over the pond.</p>
+          <p><Link className="btn" href="/booking">Check availability</Link> <a className="btn alt" href="#gallery">Explore 28 photos</a></p>
           <div className="quick">
             <div><strong>12</strong> guests</div><div><strong>5</strong> bedrooms</div><div><strong>3</strong> full baths</div><div><strong>8</strong> acres</div>
           </div>
         </div>
       </section>
 
+      <section id="gallery" className="section">
+        <div className="eyebrow">Photo tour</div>
+        <h2>Inside and around The Maples</h2>
+        <PhotoTour />
+        <p><Link className="btn" href="/booking">Check dates and rates</Link></p>
+      </section>
+
       <section id="home" className="section split">
         <div>
-          <div className="eyebrow">Made for memories</div>
-          <h2>Close to town. Quiet enough to disappear.</h2>
+          <div className="eyebrow">The grounds</div>
+          <h2>Eight private acres near the village</h2>
           <p className="lead">Spend the day on the slopes or exploring the village, then come home to open lawns, wooded hills and pond views.</p>
           <div className="amenities">
             <div className="amenity"><b>Four-season hot tub</b>Sunset soaks, snowy afternoons, and relaxed nights under the stars.</div>
@@ -61,16 +68,10 @@ export default function Home() {
         <div className="photo-card"><img src="/photos/photo-07.jpg" alt="Large dining room and kitchen for group meals" /></div>
         <div>
           <div className="eyebrow">Sleep up to 12</div>
-          <h2>Big enough for everyone. Warm enough to feel like home.</h2>
+          <h2>Five bedrooms and a table for 16</h2>
           <p className="lead">With 5 bedrooms and 2 large family rooms, The Maples is built for family getaways, ski weekends, friend trips, and milestone celebrations — comfortably hosting up to 12 guests.</p>
           <p><Link className="btn" href="/booking">Start booking</Link></p>
         </div>
-      </section>
-
-      <section id="gallery" className="section">
-        <div className="eyebrow">Photo tour</div>
-        <h2>Click through the full photo tour.</h2>
-        <PhotoTour />
       </section>
 
       <InteractiveFloorPlans />
