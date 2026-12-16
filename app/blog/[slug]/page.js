@@ -10,7 +10,7 @@ export async function generateMetadata({ params }){
   const post = getPost(slug);
   if (!post) return {};
   return {
-    title: `${post.title} | The Maples Ellicottville Rental`,
+    title: `${post.title} | The Maples`,
     description: post.description,
     keywords: post.keywords,
     alternates: { canonical: `https://ellicottvillerental.com/blog/${post.slug}` },
@@ -33,6 +33,7 @@ export default async function BlogPost({ params }){
     '@context': 'https://schema.org',
     '@type': 'Article',
     headline: post.title,
+    image: new URL(getPostImage(post.slug),'https://ellicottvillerental.com').href,
     description: post.description,
     author: { '@type': 'Organization', name: 'The Maples Ellicottville Rental' },
     publisher: { '@type': 'Organization', name: 'Ellicottville Rental' },
@@ -52,6 +53,7 @@ export default async function BlogPost({ params }){
         {post.sections.map(section => <section key={section.heading}>
           <h2>{section.heading}</h2>
           {section.body?.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+          {section.resource && <p><a style={{textDecoration:'underline'}} href={section.resource[1]}>{section.resource[0]}</a></p>}
           {section.bullets && <ul>{section.bullets.map(item => <li key={item}>{item}</li>)}</ul>}
         </section>)}
         <section>
