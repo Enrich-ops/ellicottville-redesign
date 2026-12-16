@@ -41,6 +41,7 @@ export async function POST(req){
       line_items:[{ quantity:1, price_data:{ currency: quote.currency, unit_amount: Math.round(quote.payNow * 100), product_data:{ name:`The Maples ${deposit ? '25% deposit' : 'stay'}: ${body.checkIn} to ${body.checkOut}`, description:`${quote.nights} nights, ${body.guests} guests` } } }],
       metadata:{
         ...(deposit ? {plan:'deposit-v1',balanceCents:String(Math.round(quote.balance*100)),totalCents:String(Math.round(quote.total*100)),balanceDue:quote.balanceDue} : {}),
+        ...(body.remind === true ? {reminderConsent:'once-v1'} : {}),
         guestConfirmation: 'v1', inquiryId: inquiry.id, checkIn: body.checkIn, checkOut: body.checkOut, guests: String(body.guests), guestName: String(body.name).slice(0,500), guestPhone: String(body.phone || '').slice(0,500) }
     });
     await updateMessage(inquiry.id, { status: 'checkout_started', stripeSessionId: session.id });

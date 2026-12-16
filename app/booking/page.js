@@ -4,6 +4,7 @@ import { trackStay } from '../components/Analytics';
 import BookingDateFields from '../components/BookingDateFields';
 import StayDetails from '../components/StayDetails';
 import BookingMontage from '../components/BookingMontage';
+import './booking.css';
 import SiteNav from '../components/SiteNav';
 
 export default function BookingPage(){
@@ -12,14 +13,28 @@ export default function BookingPage(){
   const [quote,setQuote]=useState(null); const [quoteLoading,setQuoteLoading]=useState(false);
   const [result,setResult]=useState(null); const [loading,setLoading]=useState(false);
   const [review,setReview]=useState(null);
+  const [remind,setRemind]=useState(false);
+  useEffect(()=>{
+    const params=new URLSearchParams(window.location.search);
+    const checkIn=params.get('checkIn'), checkOut=params.get('checkOut'), guests=Number(params.get('guests'));
+    const valid=d=>/^\d{4}-\d\d-\d\d$/.test(d) && Number.isFinite(Date.parse(d)) && new Date(d).toISOString().slice(0,10)===d;
+    if(valid(checkIn) && valid(checkOut) && checkIn>=new Date().toLocaleDateString('sv-SE',{timeZone:'America/New_York'}) &&
+      checkOut>checkIn && Date.parse(checkOut)-Date.parse(checkIn)<=366*86400000 && Number.isInteger(guests) && guests>=1 && guests<=12) {
+      setForm(current=>({...current,checkIn,checkOut,guests}));
+    }
+  },[]);
+  const formHeading=useRef(null);
   const reviewHeading=useRef(null);
   const submitting=useRef(false);
-  useEffect(()=>{if(review) reviewHeading.current?.focus();},[review]);
-  useEffect(()=>{fetch('/api/availability').then(r=>r.json()).then(setAvailability).catch(()=>{});},[]);
+  useEffect(()=>{if(review) {
+    reviewHeading.current?.focus({preventScroll:true});
+    reviewHeading.current?.scrollIntoView({block:'start'});
+  }},[review]);
+  useEffect(()=>{fetch('/api/availability').then(r=>r.json()).then(setAvailability).catch(()=>setAvailability({blocked:[],error:'Could not load the calendar. Refresh to try again.'}));},[]);
   useEffect(()=>{
-    if(!form.checkIn || !form.checkOut){ setQuote(null); return; }
-    let cancelled=false; setQuoteLoading(true);
-    fetch('/api/quote',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(form)})
+    if(!form.checkIn || !form.checkOut){ setQuote(null); setQuoteLoading(false); return; }
+    let cancelled=false; setQuote(null); setQuoteLoading(true);
+    fetch('/api/quote',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({checkIn:form.checkIn,checkOut:form.checkOut,guests:form.guests})})
       .then(r=>r.json()).then(data=>{ if(!cancelled) setQuote(data); })
       .catch(()=>{ if(!cancelled) setQuote({ok:false,message:'Could not load quote yet.'}); })
       .finally(()=>{ if(!cancelled) setQuoteLoading(false); });
@@ -30,7 +45,7 @@ export default function BookingPage(){
     if(submitting.current) return;
     submitting.current=true; setLoading(true); setResult(null);
     try {
-      const res=await fetch('/api/quote',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(form)});
+      const res=await fetch('/api/quote',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({checkIn:form.checkIn,checkOut:form.checkOut,guests:form.guests})});
       const data=await res.json();
       if(!res.ok || !data.ok || !data.quote) {setResult(data); return;}
       trackStay('begin_checkout',data.quote.total);
@@ -44,7 +59,7 @@ export default function BookingPage(){
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 15000);
     try {
-      const res=await fetch('/api/booking',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...review.form,expectedTotal:review.quote.total,expectedPayNow:review.quote.payNow}), signal: controller.signal});
+      const res=await fetch('/api/booking',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...review.form,remind,expectedTotal:review.quote.total,expectedPayNow:review.quote.payNow}), signal: controller.signal});
       const data=await res.json(); setResult(data);
       if(data.priceChanged && data.quote) setReview(current=>({...current,quote:data.quote}));
       if(res.ok && data.ok && data.url) { trackStay('payment_redirect',review.quote.total); window.location.href=data.url; }
@@ -61,7 +76,7 @@ export default function BookingPage(){
   return <><SiteNav links={[{href:'/', label:'Home'}, {href:'/blog', label:'Guides'}, {href:'/login', label:'Login'}]} />
     <main className="booking section" style={{minHeight:'100vh', paddingTop:130}}>
       <div className="panel">
-        <div><div className="eyebrow">{review?'Review your stay':'Book direct'}</div><h2>{review?'Your getaway at The Maples.':'Check dates, get a quote, and reserve securely.'}</h2><p className="lead" style={{color:'#d7d0c3'}}>{review?'Check your reservation details below. When you’re ready, continue to secure payment.':'Choose your dates and guests, review your stay and contact details, then pay securely to book your getaway.'}</p>
+        <div className="booking-intro"><div className="eyebrow">{review?'Review your stay':'Book direct'}</div><h2>{review?'Your getaway at The Maples.':'Check dates, get a quote, and reserve securely.'}</h2><p className="lead" style={{color:'#d7d0c3'}}>{review?'Check your reservation details below. When you’re ready, continue to secure payment.':'Choose your dates and guests, review your stay and contact details, then pay securely to book your getaway.'}</p>
           <BookingMontage />
         </div>
         {review ? <section className="card booking-review" aria-labelledby="review-heading">
@@ -81,7 +96,7 @@ export default function BookingPage(){
             <div><dt>Phone</dt><dd>{review.form.phone || 'Not provided'}</dd></div>
             {review.form.message && <div><dt>Message</dt><dd>{review.form.message}</dd></div>}
           </dl>
-          <div className="price-preview">
+          <div className="price-preview" aria-live="polite">
             <div><span>Rental fee · {review.quote.nights} nights</span><b>{money(review.quote.subtotal)}</b></div>
             <div><span>Cleaning fee</span><b>{money(review.quote.cleaning)}</b></div>
             <div><span>Tax</span><b>{money(review.quote.taxes)}</b></div>
@@ -94,17 +109,21 @@ export default function BookingPage(){
           <StayDetails />
           <p>You’ll enter your payment details securely on Stripe. Your booking is not paid yet.</p>
           {result && <div className="quote" role="status">{result.message}</div>}
+          <label className="reminder-choice">
+            <input type="checkbox" checked={remind} onChange={event=>setRemind(event.target.checked)} />
+            <span>Email me one reminder if I leave Stripe checkout without paying. My dates won't be held.</span>
+          </label>
           <div className="review-actions">
-            <button type="button" className="btn alt" disabled={loading} onClick={()=>{setReview(null);setResult(null);}}>Edit booking</button>
+            <button type="button" className="btn alt" disabled={loading} onClick={()=>{setReview(null);setRemind(false);setResult(null);requestAnimationFrame(()=>formHeading.current?.scrollIntoView({block:"start"}));}}>Edit booking</button>
             <button type="button" className="btn" disabled={loading || result?.paymentPending} onClick={pay}>{loading?'Opening secure payment…':`Pay now · ${money(review.quote.payNow)}`}</button>
           </div>
         </section> : <form className="card booking-form book-now-card" onSubmit={submit}>
-          <div className="book-card-head"><span>Direct booking</span><h1 style={{fontFamily:"Georgia,serif",fontSize:38,margin:"0 0 10px"}}>Book your stay at The Maples</h1><p>Select open dates on the calendar, then finish the secure booking request here.</p></div>
+          <div ref={formHeading} className="book-card-head"><span>Step 1 of 3 &middot; Dates and guests</span><h1 style={{fontFamily:"Georgia,serif",fontSize:38,margin:"0 0 10px"}}>Book your stay at The Maples</h1><p>Choose dates to see the total and what you pay today.</p></div>
           {availability.error && <p role="alert">{availability.error}</p>}
           <BookingDateFields checkIn={form.checkIn} checkOut={form.checkOut} blocked={availability.blocked} onChange={updateDates} />
-          <div className="price-preview">
+          <div className="price-preview" aria-live="polite">
             <div className="price-preview-head"><b>{quoteLoading?'Calculating your stay':'Your stay total'}</b><span>{form.checkIn && form.checkOut ? `${form.checkIn} → ${form.checkOut}` : 'Select dates to see pricing'}</span></div>
-            {quote?.quote ? <>
+            {quote && !quote.ok ? <p role="alert">{quote.message}</p> : quote?.quote ? <>
               <div><span>Rental fee</span><b>${quote.quote.subtotal.toLocaleString()}</b></div>
               <div><span>Cleaning fee</span><b>${quote.quote.cleaning.toLocaleString()}</b></div>
               <div><span>Tax</span><b>${quote.quote.taxes.toLocaleString()}</b></div>
@@ -116,12 +135,15 @@ export default function BookingPage(){
               <small>{quote.quote.nights} nights · Average ${quote.quote.nightly.toLocaleString()} / night{quote.ok ? '' : ` · ${quote.message}`}</small>
             </> : <p>Pick an open check-in and check-out date to see rental fee, cleaning, tax, and total.</p>}
           </div>
-          <div><label>Guests</label><input required name="guests" type="number" min="1" max="12" value={form.guests} onChange={update}/></div>
-          <div className="row"><div><label>Name</label><input required name="name" value={form.name} onChange={update}/></div><div><label>Email</label><input required name="email" type="email" value={form.email} onChange={update}/></div></div>
-          <div><label>Phone</label><input name="phone" value={form.phone} onChange={update}/></div>
-          <div><label>Message</label><textarea name="message" rows="4" value={form.message} onChange={update} placeholder="Tell us about your stay..."/></div>
-          <StayDetails />
-          <button className="btn book-now-btn" disabled={loading}>{loading?'Checking...':'Book Now'}</button>
+          <div><label htmlFor="guests">Guests</label><select id="guests" name="guests" value={form.guests} onChange={update}>{Array.from({length:12},(_,i)=><option key={i} value={i+1}>{i+1} {i?'guests':'guest'}</option>)}</select></div>
+          <div className="row">
+            <div><label htmlFor="guest-name">Name</label><input id="guest-name" autoComplete="name" required name="name" value={form.name} onChange={update}/></div>
+            <div><label htmlFor="guest-email">Email</label><input id="guest-email" autoComplete="email" autoCapitalize="none" required name="email" type="email" value={form.email} onChange={update}/></div>
+          </div>
+          <div><label htmlFor="guest-phone">Phone (optional)</label><input id="guest-phone" type="tel" autoComplete="tel" name="phone" value={form.phone} onChange={update}/></div>
+          <div><label htmlFor="guest-message">Message (optional)</label><textarea id="guest-message" name="message" rows="2" value={form.message} onChange={update} placeholder="Questions or requests?"/></div>
+          <div><details><summary>Payment, cancellation and house rules</summary><StayDetails /></details></div>
+          <button className="btn book-now-btn" disabled={loading || quoteLoading || !form.checkIn || !form.checkOut || !quote?.ok}>{loading?'Checking...':'Review booking'}</button>
           {result && <div className="quote"><b>{result.ok?'Ready':'Notice'}</b><br/>{result.message}{result.quote && <><br/>Quote: ${result.quote.total.toLocaleString()} for {result.quote.nights} nights.</>}</div>}
         </form>}
       </div>
