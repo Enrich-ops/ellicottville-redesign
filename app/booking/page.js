@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { trackStay } from '../components/Analytics';
 import BookingDateFields from '../components/BookingDateFields';
+import StayDetails from '../components/StayDetails';
 import BookingMontage from '../components/BookingMontage';
 import SiteNav from '../components/SiteNav';
 
@@ -43,7 +44,7 @@ export default function BookingPage(){
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 15000);
     try {
-      const res=await fetch('/api/booking',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...review.form,expectedTotal:review.quote.total}), signal: controller.signal});
+      const res=await fetch('/api/booking',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...review.form,expectedTotal:review.quote.total,expectedPayNow:review.quote.payNow}), signal: controller.signal});
       const data=await res.json(); setResult(data);
       if(data.priceChanged && data.quote) setReview(current=>({...current,quote:data.quote}));
       if(res.ok && data.ok && data.url) { trackStay('payment_redirect',review.quote.total); window.location.href=data.url; }
@@ -85,13 +86,17 @@ export default function BookingPage(){
             <div><span>Cleaning fee</span><b>{money(review.quote.cleaning)}</b></div>
             <div><span>Tax</span><b>{money(review.quote.taxes)}</b></div>
             <div className="price-total"><span>Total (USD)</span><b>{money(review.quote.total)}</b></div>
+              {review.quote.balance > 0 && <>
+                <div><span>25% deposit today</span><b>{money(review.quote.payNow)}</b></div>
+                <div><span>Balance due {date(review.quote.balanceDue)}</span><b>{money(review.quote.balance)}</b></div>
+              </>}
           </div>
-          <p className="review-help">Questions about your stay? Contact Ryan at <a href="mailto:ryan@ellicottvillerental.com">ryan@ellicottvillerental.com</a> or <a href="tel:+17165603781">(716) 560-3781</a>.</p>
+          <StayDetails />
           <p>You’ll enter your payment details securely on Stripe. Your booking is not paid yet.</p>
           {result && <div className="quote" role="status">{result.message}</div>}
           <div className="review-actions">
             <button type="button" className="btn alt" disabled={loading} onClick={()=>{setReview(null);setResult(null);}}>Edit booking</button>
-            <button type="button" className="btn" disabled={loading || result?.paymentPending} onClick={pay}>{loading?'Opening secure payment…':`Pay now · ${money(review.quote.total)}`}</button>
+            <button type="button" className="btn" disabled={loading || result?.paymentPending} onClick={pay}>{loading?'Opening secure payment…':`Pay now · ${money(review.quote.payNow)}`}</button>
           </div>
         </section> : <form className="card booking-form book-now-card" onSubmit={submit}>
           <div className="book-card-head"><span>Direct booking</span><h1 style={{fontFamily:"Georgia,serif",fontSize:38,margin:"0 0 10px"}}>Book your stay at The Maples</h1><p>Select open dates on the calendar, then finish the secure booking request here.</p></div>
@@ -103,6 +108,10 @@ export default function BookingPage(){
               <div><span>Cleaning fee</span><b>${quote.quote.cleaning.toLocaleString()}</b></div>
               <div><span>Tax</span><b>${quote.quote.taxes.toLocaleString()}</b></div>
               <div className="price-total"><span>Total</span><b>${quote.quote.total.toLocaleString()}</b></div>
+              {quote.quote.balance > 0 && <>
+                <div><span>25% deposit today</span><b>{money(quote.quote.payNow)}</b></div>
+                <div><span>Balance due {date(quote.quote.balanceDue)}</span><b>{money(quote.quote.balance)}</b></div>
+              </>}
               <small>{quote.quote.nights} nights · Average ${quote.quote.nightly.toLocaleString()} / night{quote.ok ? '' : ` · ${quote.message}`}</small>
             </> : <p>Pick an open check-in and check-out date to see rental fee, cleaning, tax, and total.</p>}
           </div>
@@ -110,6 +119,7 @@ export default function BookingPage(){
           <div className="row"><div><label>Name</label><input required name="name" value={form.name} onChange={update}/></div><div><label>Email</label><input required name="email" type="email" value={form.email} onChange={update}/></div></div>
           <div><label>Phone</label><input name="phone" value={form.phone} onChange={update}/></div>
           <div><label>Message</label><textarea name="message" rows="4" value={form.message} onChange={update} placeholder="Tell us about your stay..."/></div>
+          <StayDetails />
           <button className="btn book-now-btn" disabled={loading}>{loading?'Checking...':'Book Now'}</button>
           {result && <div className="quote"><b>{result.ok?'Ready':'Notice'}</b><br/>{result.message}{result.quote && <><br/>Quote: ${result.quote.total.toLocaleString()} for {result.quote.nights} nights.</>}</div>}
         </form>}

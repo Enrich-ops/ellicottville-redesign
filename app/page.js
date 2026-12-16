@@ -1,3 +1,5 @@
+import StayDetails from './components/StayDetails';
+import { stays } from '../lib/stays';
 import Image from 'next/image';
 import Link from 'next/link';
 import PhotoTour from './components/PhotoTour';
@@ -69,7 +71,7 @@ export default function Home() {
         <div>
           <div className="eyebrow">Sleep up to 12</div>
           <h2>Five bedrooms and a table for 16</h2>
-          <p className="lead">With 5 bedrooms and 2 large family rooms, The Maples is built for family getaways, ski weekends, friend trips, and milestone celebrations — comfortably hosting up to 12 guests.</p>
+          <p className="lead">With 5 bedrooms and 2 large family rooms, The Maples is built for family getaways, ski weekends, and trips with friends — comfortably hosting up to 12 guests.</p>
           <p><Link className="btn" href="/booking">Start booking</Link></p>
         </div>
       </section>
@@ -81,6 +83,7 @@ export default function Home() {
         <p className="lead">“I strongly recommend this place as a quick little getaway!” — Tony</p>
         <p>4.83 out of 5 from 110 Airbnb reviews as of December 2026. <a style={{textDecoration:'underline'}} href="https://www.airbnb.com/rooms/27704122">Read guest reviews on Airbnb</a></p>
         <h2 id="location" style={{marginTop:48}}>Before you book</h2>
+        <details><summary>House rules, check-in and cancellations</summary><StayDetails /></details>
         <details open><summary>Where is The Maples?</summary><p>We’re in Ellicottville, New York, about a five-minute drive from the village. Plan to drive to Holiday Valley or HoliMont.</p></details>
         <details><summary>How many people can stay?</summary><p>Direct bookings accommodate up to 12 guests across five bedrooms, with three full bathrooms and a dining table for 16.</p></details>
         <details><summary>Is the hot tub available in winter?</summary><p>Yes. The outdoor hot tub is available year-round. <Link style={{textDecoration:'underline'}} href="/ellicottville-vacation-rental-with-hot-tub">See the hot tub and outdoor space</Link>.</p></details>
@@ -88,6 +91,9 @@ export default function Home() {
       </section>
       <section className="section">
         <h2>Plan your stay at The Maples</h2>
+        <div style={{display:'flex',gap:'12px 28px',flexWrap:'wrap',marginBottom:24}}>
+          {stays.map(stay => <Link key={stay.slug} style={{textDecoration:'underline',fontSize:20}} href={'/stays/' + stay.slug}>{stay.label}</Link>)}
+        </div>
         <p className="lead">Start with our <Link style={{textDecoration:'underline'}} href="/blog/holiday-valley">guide to Holiday Valley</Link>, plan a <Link style={{textDecoration:'underline'}} href="/blog/ellicottville-ski-weekend-itinerary">three-day ski weekend</Link> or find <Link style={{textDecoration:'underline'}} href="/blog/family-things-to-do-ellicottville-with-kids">things to do with kids in Ellicottville</Link>.</p>
         <Link className="btn" href="/booking">Check dates and rates</Link>
       </section>
