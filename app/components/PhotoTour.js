@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useEffect, useMemo, useState } from 'react';
 
 const photos = [
@@ -58,7 +59,7 @@ export default function PhotoTour() {
   return <div className="tour-shell">
     <div className="tour-stage">
       <button className="tour-main" onClick={() => setLightbox(true)} aria-label={`Open ${current.label} larger`}>
-        <img src={current.src} alt={current.label} />
+        <img loading="lazy" src={current.src} alt={current.label} />
         <span className="tour-caption"><b>{current.label}</b><small>{active + 1} / {photos.length} · Click to enlarge</small></span>
       </button>
       <button className="tour-arrow tour-prev" onClick={() => go(-1)} aria-label="Previous photo">‹</button>
@@ -67,7 +68,7 @@ export default function PhotoTour() {
 
     <div className="tour-thumbs" aria-label="Photo thumbnails">
       {thumbs.map((photo) => <button key={photo.src} className={photo.index === active ? 'active' : ''} onClick={() => setActive(photo.index)} aria-label={`Show ${photo.label}`}>
-        <img loading="lazy" src={photo.src} alt="" />
+        <Image width={118} height={82} sizes="118px" src={photo.src} alt="" />
       </button>)}
     </div>
 

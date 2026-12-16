@@ -1,9 +1,10 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import PhotoTour from './components/PhotoTour';
 import InteractiveFloorPlans from './components/InteractiveFloorPlans';
 import SiteNav from './components/SiteNav';
 
-const title = 'Ellicottville Vacation Rental with Hot Tub | The Maples';
+const title = 'Ellicottville Rental with Hot Tub | 5 Bedrooms, Sleeps 12';
 const description = 'Stay on 8 private acres near Holiday Valley in Ellicottville, NY. The Maples sleeps 12 with 5 bedrooms, 3 full baths, a pond and a hot tub. Check dates and rates.';
 export const metadata = {
   title, description, alternates: { canonical: '/' },
@@ -14,13 +15,22 @@ export default function Home() {
   return <>
     <Nav />
     <main>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify({
+        '@context':'https://schema.org','@type':'VacationRental',name:'The Maples',
+        url:'https://ellicottvillerental.com/',identifier:'the-maples-ellicottville',
+        image:['https://ellicottvillerental.com/photos/photo-08.jpg','https://ellicottvillerental.com/photos/tour/hot-tub.jpg'],
+        address:{'@type':'PostalAddress',addressLocality:'Ellicottville',addressRegion:'NY',addressCountry:'US'},
+        containsPlace:{'@type':'Accommodation',numberOfBedrooms:5,numberOfBathroomsTotal:3,
+          occupancy:{'@type':'QuantitativeValue',maxValue:12,value:12},
+          amenityFeature:[{'@type':'LocationFeatureSpecification',name:'Hot tub',value:true}]}
+      })}} />
       <section className="hero">
         <div className="hero-slides" aria-hidden="true">
-          <img fetchPriority="high" src="/photos/photo-08.jpg" alt="" />
-          <img src="/photos/photo-06.jpg" alt="" />
-          <img src="/photos/photo-03.jpg" alt="" />
-          <img src="/photos/photo-02.jpg" alt="" />
-          <img src="/photos/photo-04.jpg" alt="" />
+          <Image fill sizes="100vw" priority src="/photos/photo-08.jpg" alt="" />
+          <Image fill sizes="100vw" src="/photos/photo-06.jpg" alt="" />
+          <Image fill sizes="100vw" src="/photos/photo-03.jpg" alt="" />
+          <Image fill sizes="100vw" src="/photos/photo-02.jpg" alt="" />
+          <Image fill sizes="100vw" src="/photos/photo-04.jpg" alt="" />
         </div>
         <div className="hero-inner">
           <div className="eyebrow">Ellicottville, New York · private 8-acre retreat</div>
@@ -64,6 +74,17 @@ export default function Home() {
       </section>
 
       <InteractiveFloorPlans />
+      <section className="section" id="reviews">
+        <div className="eyebrow">Guest reviews</div>
+        <h2>What guests say about The Maples</h2>
+        <p className="lead">“I strongly recommend this place as a quick little getaway!” — Tony</p>
+        <p>4.83 out of 5 from 110 Airbnb reviews as of December 2026. <a style={{textDecoration:'underline'}} href="https://www.airbnb.com/rooms/27704122">Read guest reviews on Airbnb</a></p>
+        <h2 id="location" style={{marginTop:48}}>Before you book</h2>
+        <details open><summary>Where is The Maples?</summary><p>We’re in Ellicottville, New York, about a five-minute drive from the village. Plan to drive to Holiday Valley or HoliMont.</p></details>
+        <details><summary>How many people can stay?</summary><p>Direct bookings accommodate up to 12 guests across five bedrooms, with three full bathrooms and a dining table for 16.</p></details>
+        <details><summary>Is the hot tub available in winter?</summary><p>Yes. The outdoor hot tub is available year-round. <Link style={{textDecoration:'underline'}} href="/ellicottville-vacation-rental-with-hot-tub">See the hot tub and outdoor space</Link>.</p></details>
+        <details><summary>What does the total include?</summary><p>Choose your dates to see the rental fee, cleaning fee and tax before you pay. <Link href="/booking" style={{textDecoration:'underline'}}>Check availability and pricing</Link>.</p></details>
+      </section>
       <section className="section">
         <h2>Plan your stay at The Maples</h2>
         <p className="lead">Start with our <Link style={{textDecoration:'underline'}} href="/blog/holiday-valley">guide to Holiday Valley</Link>, plan a <Link style={{textDecoration:'underline'}} href="/blog/ellicottville-ski-weekend-itinerary">three-day ski weekend</Link> or find <Link style={{textDecoration:'underline'}} href="/blog/family-things-to-do-ellicottville-with-kids">things to do with kids in Ellicottville</Link>.</p>
@@ -75,4 +96,4 @@ export default function Home() {
 }
 
 function Nav(){return <SiteNav links={[{href:'/#home', label:'The home'}, {href:'/#gallery', label:'Photos'}, {href:'/blog', label:'Guides'}, {href:'/login', label:'Login'}, {href:'/booking', label:'Book Now', button:true}]} />}
-function Footer(){return <footer className="footer"><div><b>The Maples</b><br/>Ellicottville Vacation Rental</div><div><a href="mailto:ryan@ellicottvillerental.com">ryan@ellicottvillerental.com</a> <span>or call</span> <a href="tel:+17165603781">(716) 560-3781</a></div></footer>}
+function Footer(){return <footer id="contact" className="footer"><div><b>The Maples</b><br/>Ellicottville Vacation Rental</div><div><a href="mailto:ryan@ellicottvillerental.com">ryan@ellicottvillerental.com</a> <span>or call</span> <a href="tel:+17165603781">(716) 560-3781</a></div></footer>}
