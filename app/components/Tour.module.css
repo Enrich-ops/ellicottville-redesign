@@ -1,0 +1,37 @@
+.tour { margin: 24px 0; }
+.tour button { cursor: pointer; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.filters button, .more {
+  background: transparent; color: #203b30; border: 1px solid #9aa99d;
+  border-radius: 30px; padding: 11px 17px; font: inherit; min-height: 44px;
+}
+.filters button[aria-pressed=true], .filters button:hover, .more:hover { background: #203b30; color: white; }
+.more { margin-top: 18px; }
+.grid, .mosaic { display: grid; gap: 12px; grid-template-columns: repeat(3,minmax(0,1fr)); }
+.mosaic { grid-template-columns: 2fr 1fr 1fr; }
+.mosaic button:first-child { grid-row: span 2; aspect-ratio: auto; }
+.grid button, .mosaic button {
+  position: relative; overflow: hidden; border-radius: 18px; padding: 0;
+  border: none; aspect-ratio: 4/3; background: #203b30; min-width: 0;
+}
+.tour button:focus-visible { outline: 3px solid #bd8327; outline-offset: 3px; }
+.tour button img { object-fit: cover; transition: transform .35s; }
+@media (prefers-reduced-motion: no-preference) { .tour button:hover img { transform: scale(1.04); } }
+.tour button span {
+  position: absolute; inset: auto 0 0; text-align: left; color: white;
+  padding: 36px 14px 14px; font-size: 15px; background: linear-gradient(transparent,rgba(0,0,0,.8));
+}
+.viewer[open] {
+  display: grid; justify-items: center; align-content: center; gap: 14px;
+  width: 100%; height: 100%; max-width: none; max-height: none; margin: 0;
+  border: none; padding: 0; color: white; background: #101810fa; text-align: center;
+}
+.viewer img { width: 96vw; height: 75dvh; object-fit: contain; }
+@media(max-width:760px) {
+  .grid, .mosaic { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+  .mosaic button:first-child { grid-column: span 2; grid-row: auto; aspect-ratio: 3/2; }
+  .tour button span { padding: 28px 9px 9px; font-size: 13px; }
+  .filters button { padding: 8px 12px; font-size: 14px; }
+  .viewer button { width: 44px; height: 44px; font-size: 32px; }
+  .viewer img { height: 64dvh; }
+}
