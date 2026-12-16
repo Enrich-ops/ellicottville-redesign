@@ -1,3 +1,4 @@
+import { stays } from '../../../lib/stays';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getPost, getPostImage, getRelatedPosts, posts } from '../../../lib/posts';
@@ -58,6 +59,7 @@ export default async function BlogPost({ params }){
         </section>)}
         <section>
           <h2>Stay at The Maples</h2>
+          {stays.filter(stay => stay.guide === post.slug).map(stay => <Link key={stay.slug} href={'/stays/' + stay.slug} style={{textDecoration:'underline'}}>{stay.heading}</Link>)}
           <p>If you are searching for an Ellicottville vacation rental, The Maples gives your group privacy, space to gather, a hot tub, pond views, and quick access to the best things to do in town.</p>
           <p><Link className="btn" href="/booking">Book direct</Link></p>
         </section>

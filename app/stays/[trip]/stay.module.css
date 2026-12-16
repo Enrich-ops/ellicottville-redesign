@@ -1,0 +1,16 @@
+.page { max-width: 1360px; padding: 144px 5vw 84px; margin: auto; color: #203b30; }
+.hero, .notes { display: grid; gap: 4vw; grid-template-columns: 1fr 1fr; align-items: center; }
+.picture { position: relative; min-height: clamp(380px,40vw,560px); border-radius: 26px; overflow: hidden; }
+.page h1 { font: 400 clamp(38px,4.6vw,70px)/1.04 Georgia,serif; margin: 18px 0; }
+.page p { font-size: 18px; line-height: 1.65; margin: 12px 0 24px; }
+.links { display: flex; gap: 16px 36px; flex-wrap: wrap; border-block: 1px solid #b9c3b8; padding: 24px 0; margin: 40px 0; }
+.links a { text-decoration: underline; text-underline-offset: 4px; }
+.notes { grid-template-columns: repeat(3,1fr); align-items: start; }
+.notes h2 { font: 400 32px/1.1 Georgia,serif; margin: 0; }
+.notes p { font-size: 17px; }
+@media(max-width:800px) {
+  .page { padding-top: 116px; }
+  .hero, .notes { grid-template-columns: 1fr; }
+  .picture { min-height: 62vw; }
+  .links { margin: 26px 0; }
+}

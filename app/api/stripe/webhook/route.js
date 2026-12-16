@@ -30,7 +30,7 @@ export async function POST(req) {
     const inquiryId = session.metadata?.inquiryId;
     if (inquiryId && session.payment_status === 'paid') {
       await updateMessage(inquiryId, {
-        status: 'paid',
+        status: session.metadata.plan === 'deposit-v1' ? 'deposit_paid' : 'paid',
         paymentStatus: session.payment_status,
         stripeSessionId: session.id,
         stripePaymentIntentId: session.payment_intent || '',
