@@ -18,6 +18,9 @@ export async function POST(req){
     if (!Number.isInteger(Number(body.guests)) || Number(body.guests)<1 || Number(body.guests)>12)
       return NextResponse.json({ok:false,message:'Choose 1 to 12 guests.'},{status:400});
     const blocked = await getBlockedDates();
+    if (blocked.some(b => b.source === 'Direct' && b.error)) {
+    return NextResponse.json({ok:false,message:'We could not verify direct reservations. Please try again shortly.'},{status:503});
+  }
     const conflict = blocked.find(b => b.start && rangesOverlap(body.checkIn, body.checkOut, b.start, b.end));
     const quote = await quoteStay(body);
     if (Number(body.expectedTotal) !== quote.total || Number(body.expectedPayNow) !== quote.payNow) {
