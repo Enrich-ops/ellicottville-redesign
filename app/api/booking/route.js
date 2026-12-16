@@ -18,11 +18,14 @@ export async function POST(req){
     const blocked = await getBlockedDates();
     const conflict = blocked.find(b => b.start && rangesOverlap(body.checkIn, body.checkOut, b.start, b.end));
     const quote = await quoteStay(body);
+    if (body.expectedTotal !== undefined && Number(body.expectedTotal) !== quote.total) {
+      return NextResponse.json({ok:false,priceChanged:true,quote,message:'The price has changed. Please review the updated total, then click Pay now to continue.'},{status:409});
+    }
     const inquiry = await addMessage({ type:'booking', ...body, quote, conflict: conflict || null });
     if (conflict) return NextResponse.json({ ok:false, message:`Those dates overlap a ${conflict.source} reservation. Your inquiry was saved so you can follow up.`, quote, inquiryId: inquiry.id });
     if (!stripeConfigured()) return NextResponse.json({ ok:true, paymentPending:true, message:'Your booking request was received. Stripe checkout is not connected yet, so we will follow up to confirm payment.', quote, inquiryId: inquiry.id });
     const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
-    const site = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+    const site = process.env.NEXT_PUBLIC_SITE_URL || new URL(req.url).origin;
     const session = await stripe.checkout.sessions.create({
       mode:'payment',
       customer_email: body.email,
