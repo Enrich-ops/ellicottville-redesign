@@ -18,7 +18,7 @@ export default function BookingMontage() {
       <div className="eyebrow">Why guests book direct</div>
       <h3>Everything your group needs, in one private Ellicottville retreat.</h3>
       <ul>{features.map(feature => <li key={feature}>{feature}</li>)}</ul>
-      <small>These photos and key features are easy to edit later in <code>BookingMontage.js</code>.</small>
+
     </div>
   </div>;
 }

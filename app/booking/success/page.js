@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import SiteNav from '../../components/SiteNav';
 
-export const metadata = { title: 'Booking Payment Received | The Maples' };
+export const metadata = { robots: { index: false }, alternates: { canonical: null }, title: 'Booking Payment Received | The Maples' };
 
 export default function BookingSuccessPage() {
   return <><SiteNav links={[{href:'/',label:'Home'},{href:'/blog',label:'Guides'},{href:'/booking',label:'Book Another Stay',button:true}]} />

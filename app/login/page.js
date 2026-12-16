@@ -2,6 +2,8 @@ import { redirect } from 'next/navigation';
 import { login } from '../../lib/auth';
 import SiteNav from '../components/SiteNav';
 
+export const metadata = { title: 'Guest and Owner Login | The Maples', robots: { index: false } };
+
 async function signIn(formData) {
   'use server';
   const user = await login(formData.get('email'), formData.get('password'));

@@ -54,7 +54,7 @@ export default function InteractiveFloorPlans() {
     </div>
     <div className="floor-plan-experience">
       <div className="plan-card">
-        <img src={floor.plan} alt={`${floor.label} floor plan`} />
+        <img loading="lazy" src={floor.plan} alt={`${floor.label} floor plan`} />
         {floor.rooms.map((room, index) => <button
           key={room.id}
           className={`room-pin ${room.id === active.id ? 'active' : ''}`}
@@ -64,7 +64,7 @@ export default function InteractiveFloorPlans() {
         ><span>{index + 1}</span></button>)}
       </div>
       <aside className="room-detail-card">
-        <img src={active.photo} alt={active.name} />
+        <img loading="lazy" src={active.photo} alt={active.name} />
         <div>
           <span>{floor.label}</span>
           <h3>{active.name}</h3>

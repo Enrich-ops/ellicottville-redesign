@@ -13,7 +13,7 @@ export async function generateMetadata({ params }){
     title: `${post.title} | The Maples Ellicottville Rental`,
     description: post.description,
     keywords: post.keywords,
-    alternates: { canonical: `/blog/${post.slug}` },
+    alternates: { canonical: `https://ellicottvillerental.com/blog/${post.slug}` },
     openGraph: {
       title: post.title,
       description: post.description,
@@ -36,7 +36,7 @@ export default async function BlogPost({ params }){
     description: post.description,
     author: { '@type': 'Organization', name: 'The Maples Ellicottville Rental' },
     publisher: { '@type': 'Organization', name: 'Ellicottville Rental' },
-    mainEntityOfPage: `/blog/${post.slug}`
+    mainEntityOfPage: `https://ellicottvillerental.com/blog/${post.slug}`
   };
   return <>
     <SiteNav links={[{href:'/', label:'Home'}, {href:'/blog', label:'Guides'}, {href:'/booking', label:'Book direct', button:true}]} />

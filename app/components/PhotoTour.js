@@ -67,7 +67,7 @@ export default function PhotoTour() {
 
     <div className="tour-thumbs" aria-label="Photo thumbnails">
       {thumbs.map((photo) => <button key={photo.src} className={photo.index === active ? 'active' : ''} onClick={() => setActive(photo.index)} aria-label={`Show ${photo.label}`}>
-        <img src={photo.src} alt="" />
+        <img loading="lazy" src={photo.src} alt="" />
       </button>)}
     </div>
 

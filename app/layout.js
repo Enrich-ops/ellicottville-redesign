@@ -1,7 +1,8 @@
 import './globals.css';
 
 export const metadata = {
-  title: 'The Maples | Ellicottville Luxury Rental',
+  metadataBase: new URL('https://ellicottvillerental.com'),
+  title: 'The Maples | Ellicottville Vacation Rental',
   description: 'A private 8-acre Ellicottville retreat for groups up to 12 with pond, hot tub, fireplace, and room to gather.'
 };
 
