@@ -20,6 +20,7 @@ export default function BookingDateFields({ checkIn, checkOut, blocked = [], onC
   }, [cursor]);
   const closed = date => {
     const s = iso(date);
+    if (open === "checkOut" && checkIn && s > checkIn && !crossesClosed(checkIn,s)) return false;
     return ranges.find(r => r.start <= s && s < r.end);
   };
   const crossesClosed = (start,end) => ranges.some(r => start < r.end && r.start < end);
