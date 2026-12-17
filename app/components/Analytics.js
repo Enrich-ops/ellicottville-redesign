@@ -2,7 +2,7 @@
 import {useEffect,useState} from 'react';
 import {usePathname} from 'next/navigation';
 
-const tag='G-D1QMB3YEZV';
+const tag='G-L5B3DV6545';
 const key='maples-analytics';
 function allowed(){
   try {return localStorage.getItem(key)==='yes' && window.location.hostname==='ellicottvillerental.com';}
