@@ -56,7 +56,7 @@ export default function Home() {
         <div>
           <div className="eyebrow">The grounds</div>
           <h2>Eight private acres near the village</h2>
-          <p className="lead">Spend the day on the slopes or exploring the village, then come home to open lawns, wooded hills and pond views.</p>
+          <p className="lead">If you’re comparing cabins in Ellicottville, NY, The Maples offers the quiet of a cabin stay in a five-bedroom house. You’ll have the pond, open lawns and <Link style={{textDecoration:'underline'}} href="/ellicottville-vacation-rental-with-hot-tub">private outdoor hot tub</Link> to yourselves. Village restaurants are about five minutes away by car.</p>
           <div className="amenities">
             <div className="amenity"><b>Four-season hot tub</b>Sunset soaks, snowy afternoons, and relaxed nights under the stars.</div>
             <div className="amenity"><b>Gathering spaces</b>Two spacious living rooms, streaming TVs, fireplace, and a dining table for 16.</div>
@@ -71,7 +71,7 @@ export default function Home() {
         <div>
           <div className="eyebrow">Sleep up to 12</div>
           <h2>Five bedrooms and a table for 16</h2>
-          <p className="lead">With 5 bedrooms and 2 large family rooms, The Maples is built for family getaways, ski weekends, and trips with friends — comfortably hosting up to 12 guests.</p>
+          <p className="lead">Two families can share the house and still have room to spread out. Put breakfast on the griddle while the early risers get ready to ski, then meet back at one table for dinner. Use the floor plans below to pick bedrooms and see how the three full bathrooms are laid out.</p>
           <p><Link className="btn" href="/booking">Start booking</Link></p>
         </div>
       </section>
