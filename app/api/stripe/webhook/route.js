@@ -34,7 +34,10 @@ export async function POST(req) {
         paymentStatus: session.payment_status,
         stripeSessionId: session.id,
         stripePaymentIntentId: session.payment_intent || '',
-        paidAt: new Date().toISOString()
+        paidAt: new Date(event.created*1000).toISOString(),
+        paidCents: session.amount_total,
+        paidCurrency: session.currency,
+        visitSource: session.metadata.visitSource || 'unknown'
       });
     }
   }

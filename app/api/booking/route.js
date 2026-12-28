@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { cleanSource } from '../../../lib/attribution.mjs';
 import Stripe from 'stripe';
 import { addMessage, updateMessage } from '../../../lib/messages';
 import { getBlockedDates, rangesOverlap } from '../../../lib/calendar';
@@ -12,6 +13,7 @@ function stripeConfigured() {
 export async function POST(req){
   try {
     const body = await req.json();
+    body.visitSource=cleanSource(body.visitSource);
     const required = ['checkIn','checkOut','guests','name','email'];
     for (const key of required) if (!body[key]) return NextResponse.json({ ok:false, message:`Missing ${key}` }, { status:400 });
     if (new Date(body.checkOut) <= new Date(body.checkIn)) return NextResponse.json({ ok:false, message:'Check-out must be after check-in.' }, { status:400 });
@@ -39,7 +41,9 @@ export async function POST(req){
       success_url: `${site}/booking/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${site}/booking/cancelled?inquiryId=${inquiry.id}`,
       line_items:[{ quantity:1, price_data:{ currency: quote.currency, unit_amount: Math.round(quote.payNow * 100), product_data:{ name:`The Maples ${deposit ? '25% deposit' : 'stay'}: ${body.checkIn} to ${body.checkOut}`, description:`${quote.nights} nights, ${body.guests} guests` } } }],
+      payment_intent_data:{metadata:{inquiryId:inquiry.id,visitSource:body.visitSource,channel:'maples-direct',paymentType:deposit?'deposit':'full'}},
       metadata:{
+        channel:'maples-direct',visitSource:body.visitSource,
         ...(deposit ? {plan:'deposit-v1',balanceCents:String(Math.round(quote.balance*100)),totalCents:String(Math.round(quote.total*100)),balanceDue:quote.balanceDue} : {}),
         ...(body.remind === true ? {reminderConsent:'once-v1'} : {}),
         guestConfirmation: 'v1', inquiryId: inquiry.id, checkIn: body.checkIn, checkOut: body.checkOut, guests: String(body.guests), guestName: String(body.name).slice(0,500), guestPhone: String(body.phone || '').slice(0,500) }

@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { trackStay } from '../components/Analytics';
+import { trackStay, bookingSource, leaveForPayment } from '../components/Analytics';
 import BookingDateFields from '../components/BookingDateFields';
 import StayDetails from '../components/StayDetails';
 import BookingMontage from '../components/BookingMontage';
@@ -59,10 +59,10 @@ export default function BookingPage(){
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 15000);
     try {
-      const res=await fetch('/api/booking',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...review.form,remind,expectedTotal:review.quote.total,expectedPayNow:review.quote.payNow}), signal: controller.signal});
+      const res=await fetch('/api/booking',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...review.form,remind,visitSource:bookingSource(),expectedTotal:review.quote.total,expectedPayNow:review.quote.payNow}), signal: controller.signal});
       const data=await res.json(); setResult(data);
       if(data.priceChanged && data.quote) setReview(current=>({...current,quote:data.quote}));
-      if(res.ok && data.ok && data.url) { trackStay('payment_redirect',review.quote.total); window.location.href=data.url; }
+      if(res.ok && data.ok && data.url) { await leaveForPayment(data.url,review.quote.total); }
     } catch (error) {
       setResult({ok:false, message:'The booking request did not finish. Please try again or email ryan@ellicottvillerental.com.'});
     } finally {
