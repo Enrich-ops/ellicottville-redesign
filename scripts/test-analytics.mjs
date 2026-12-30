@@ -4,9 +4,9 @@ import fs from 'node:fs';
 import Stripe from 'stripe';
 import {publicPath,sourceFor,cleanSource} from '../lib/attribution.mjs';
 const code=p=>fs.readFileSync(p,'utf8').replace(/^import .*$/gm,'').replace(/^export /gm,'');
-function browser(mode,gpc=false){
+function browser(mode,gpc=false,dnt=false){
   const views=[],timers=[],redirects=[];
-  const c={location:new URL('https://ellicottvillerental.com/?utm_source=google&session_id=SECRET'),navigator:{globalPrivacyControl:gpc},
+  const c={location:new URL('https://ellicottvillerental.com/?utm_source=google&session_id=SECRET'),navigator:{globalPrivacyControl:gpc,doNotTrack:dnt?"1":"0"},
     document:{referrer:'https://google.com/',title:'Test',head:{appendChild(){}},createElement:()=>({})},
     URL,URLSearchParams,localStorage:{getItem:()=>mode},useEffect:f=>f(),setTimeout:f=>timers.push(f),
     inject:opts=>{c.opts=opts},pageview:v=>views.push(v),sourceFor,publicPath};
@@ -21,8 +21,15 @@ function browser(mode,gpc=false){
   const events=Array.from(c.dataLayer||[],a=>[...a]);
   events.find(a=>a[1]==='payment_redirect')?.[2].event_callback();
   assert.equal(redirects.length,1);
-  if(mode==='no'||gpc){assert.equal(events.length+views.length,0);return;}
-  assert.equal(events[0][2].analytics_storage,mode==='yes'?'granted':'denied');
+  if(mode==='no'||gpc||dnt){assert.equal(events.length+views.length,0);return;}
+  const defaults=events.filter(a=>a[0]==='consent').map(a=>a[2]);
+  assert.equal(defaults.length,mode===null?2:1);
+  for(const region of ['US','CA','GB',undefined]){
+    const rule=defaults.find(d=>d.region?.includes(region))||defaults.find(d=>!d.region);
+    assert.equal(rule.analytics_storage, mode==='yes'||(mode===null && region==='US')?'granted':'denied');
+    for(const flag of ['ad_storage','ad_user_data','ad_personalization']) assert.equal(rule[flag],'denied');
+  }
+  assert.ok(events.findIndex(a=>a[0]==='js')>events.findLastIndex(a=>a[0]==='consent'));
   assert.equal(c.opts.disableAutoTrack,true);
   assert.equal(c.opts.beforeSend({url:c.location.href}).url,'https://ellicottvillerental.com/booking/success');
   assert.equal(c.opts.beforeSend({url:'/admin'}),null);
@@ -33,7 +40,7 @@ function browser(mode,gpc=false){
   assert.equal(events.at(-1)[2].value,100);
   assert.ok(!JSON.stringify(events).includes('SECRET'));
 }
-browser(null);browser('yes');browser('no');browser('yes',true);
+browser(null);browser('limited');browser(null,true);browser(null,false,true);browser('yes');browser('no');browser('yes',true);
 assert.equal(cleanSource('guest@example.com'),'unknown');
 assert.equal(sourceFor('https://ellicottvillerental.com/','https://checkout.stripe.com/'),'unknown');
 console.log('PASS navigation, opt-out, GPC, cookieless defaults, URL scrubbing, redirect fallback, purchase deduplication');

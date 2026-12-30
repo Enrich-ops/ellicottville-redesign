@@ -11,7 +11,7 @@ const purchases=new Set();
 
 function choice(){
   if(navigator.globalPrivacyControl || navigator.doNotTrack==='1') return 'no';
-  try {return localStorage.getItem(key)||'limited';} catch {return 'limited';}
+  try {return localStorage.getItem(key)??'regional';} catch {return 'limited';}
 }
 function enabled(){
   return location.hostname==='ellicottvillerental.com' && publicPath(location.pathname) && choice()!=='no';
@@ -20,8 +20,13 @@ function start(){
   if(started) return;
   window.dataLayer=window.dataLayer||[];
   window.gtag=window.gtag||function(){window.dataLayer.push(arguments);};
-  window.gtag('consent','default',{analytics_storage:choice()==='yes'?'granted':'denied',
-    ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+  const mode=choice();
+  const privacy={ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'};
+  // Set both defaults before initializing. Explicit preferences never use the regional rule.
+  if(mode==='regional'){
+    window.gtag('consent','default',{...privacy,region:['US'],analytics_storage:'granted'});
+  }
+  window.gtag('consent','default',{...privacy,analytics_storage:mode==='yes'?'granted':'denied'});
   window.gtag('set','ads_data_redaction',true);
   window.gtag('js',new Date());
   started=true;
@@ -63,7 +68,7 @@ function visit(){
     try {pageview({route:path,path});} catch {}
     const fields={page_location:page.href,page_referrer:ref,page_title:document.title,
       ignore_referrer:ref==='https://checkout.stripe.com'};
-    window.gtag('config',tag,{...fields,send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false});
+    window.gtag('config',tag,{...fields,send_page_view:false,cookie_expires:2592000,cookie_update:false,allow_google_signals:false,allow_ad_personalization_signals:false});
     window.gtag('event','page_view',{...fields,send_to:tag});
   } catch { /* Never block navigation. */ }
 }
@@ -114,12 +119,17 @@ export default function Analytics(){
       location.reload();
     } catch {setMode('blocked');}
   }
-  return <details style={{maxWidth:660,margin:'16px auto',padding:'0 20px',fontSize:14}}>
+  return <div style={{maxWidth:660,margin:'16px auto',padding:'0 20px',fontSize:14}}>
+    <a href="/privacy" style={{textDecoration:'underline'}}>Privacy policy</a>
+    <details>
     <summary style={{cursor:'pointer'}}>Analytics preferences</summary>
-    <p>We use Vercel and Google Analytics to count visits and understand how guests find the house. New visitors start without analytics cookies. Allowing cookies helps us connect visits to bookings. Your choice does not affect booking.</p>
-    <p>{mode==='no'?'Analytics off':mode==='yes'?'Analytics cookies allowed':mode==='blocked'?'Your browser could not save this preference.':'Cookieless measurement'}</p>
+    <p>We use Vercel and Google Analytics to count visits and understand how guests find the house. We use first-party analytics cookies by default in the United States. Elsewhere we start without them. We keep advertising features off. Your choice does not affect booking.</p>
+    <p>{mode==='no'?'Analytics off':mode==='yes'?'Analytics cookies allowed':mode==='regional'?'Using regional defaults':mode==='blocked'?'Your browser could not save this preference.':'Cookieless measurement'}</p>
+    {(navigator.globalPrivacyControl || navigator.doNotTrack==='1') ? <p>Your browser privacy signal has turned analytics off.</p> : <>
     <button onClick={()=>choose('limited')}>Without cookies</button>{' '}
     <button onClick={()=>choose('yes')}>Allow analytics cookies</button>{' '}
     <button onClick={()=>choose('no')}>Turn analytics off</button>
-  </details>;
+    </>}
+    </details>
+  </div>;
 }
