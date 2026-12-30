@@ -13,6 +13,15 @@ function browser(mode,gpc=false,dnt=false){
   c.window=c;c.location.assign=u=>redirects.push(u);
   vm.runInNewContext(code('app/components/Analytics.js').split('default function Analytics')[0],c);
   c.visit();c.visit();
+  c.trackBookingClick('book_now_click');
+  c.trackBookingClick('book_now_click');
+  c.location.pathname='/booking';
+  c.visit();
+  c.trackBookingClick('review_booking_click');
+  c.trackBookingClick('review_booking_click');
+  c.location.pathname='/admin';
+  c.trackBookingClick('book_now_click');
+  c.location.pathname='/booking';
   for(const path of ['/booking','/blog','/admin','/login','/renter','/booking/success']){c.location.pathname=path;c.visit();}
   c.trackStay('begin_checkout',400);
   c.leaveForPayment('mock',400);
@@ -22,6 +31,12 @@ function browser(mode,gpc=false,dnt=false){
   events.find(a=>a[1]==='payment_redirect')?.[2].event_callback();
   assert.equal(redirects.length,1);
   if(mode==='no'||gpc||dnt){assert.equal(events.length+views.length,0);return;}
+  for(const name of ['book_now_click','review_booking_click']){
+    const clicks=events.filter(a=>a[1]===name);
+    assert.equal(clicks.length,2);
+    assert.equal(clicks[0][2].page_location,'https://ellicottvillerental.com/'+(name==='book_now_click'?'':'booking'));
+  }
+  assert.equal(events.filter(a=>a[1]==='begin_checkout').length,1);
   const defaults=events.filter(a=>a[0]==='consent').map(a=>a[2]);
   assert.equal(defaults.length,mode===null?2:1);
   for(const region of ['US','CA','GB',undefined]){

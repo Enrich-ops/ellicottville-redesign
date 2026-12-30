@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { trackStay, bookingSource, leaveForPayment } from '../components/Analytics';
+import { trackBookingClick, trackStay, bookingSource, leaveForPayment } from '../components/Analytics';
 import BookingDateFields from '../components/BookingDateFields';
 import StayDetails from '../components/StayDetails';
 import BookingMontage from '../components/BookingMontage';
@@ -143,7 +143,7 @@ export default function BookingPage(){
           <div><label htmlFor="guest-phone">Phone (optional)</label><input id="guest-phone" type="tel" autoComplete="tel" name="phone" value={form.phone} onChange={update}/></div>
           <div><label htmlFor="guest-message">Message (optional)</label><textarea id="guest-message" name="message" rows="2" value={form.message} onChange={update} placeholder="Questions or requests?"/></div>
           <div><details><summary>Payment, cancellation and house rules</summary><StayDetails /></details></div>
-          <button className="btn book-now-btn" disabled={loading || quoteLoading || !form.checkIn || !form.checkOut || !quote?.ok}>{loading?'Checking...':'Review booking'}</button>
+          <button className="btn book-now-btn" onClick={()=>trackBookingClick('review_booking_click')} disabled={loading || quoteLoading || !form.checkIn || !form.checkOut || !quote?.ok}>{loading?'Checking...':'Review booking'}</button>
           {result && <div className="quote"><b>{result.ok?'Ready':'Notice'}</b><br/>{result.message}{result.quote && <><br/>Quote: ${result.quote.total.toLocaleString()} for {result.quote.nights} nights.</>}</div>}
         </form>}
       </div>

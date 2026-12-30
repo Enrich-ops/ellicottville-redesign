@@ -72,6 +72,14 @@ function visit(){
     window.gtag('event','page_view',{...fields,send_to:tag});
   } catch { /* Never block navigation. */ }
 }
+// Record each activation independently of validation, navigation and payment.
+export function trackBookingClick(name){
+  try {
+    if(!enabled() || !['book_now_click','review_booking_click'].includes(name)) return;
+    visit();
+    window.gtag('event',name,{send_to:tag,page_location:location.origin+location.pathname});
+  } catch { /* A blocked tag must never block a booking. */ }
+}
 export function trackStay(name,value,transaction,done){
   try {
     if(!enabled()){done?.();return;}
